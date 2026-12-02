@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b63"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EPB Tracker">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Airman EPB Tracker</title>
+<style>
+:root{--navy:#173b63;--blue:#285b8f;--bg:#f3f6fa;--ink:#172536;--muted:#65758a;--line:#dce4ed;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#dce8f5;font-size:13px}
+main{max-width:620px;margin:auto;padding:15px 14px 92px}
+.screen{display:none}.screen.active{display:block}
+.hero{background:var(--navy);color:white;border-radius:18px;padding:18px;margin:2px 0 14px}.hero h2{font-size:21px;margin:0 0 5px}.hero p{margin:0;color:#dce8f5;font-size:13px}
+.bigbutton{width:100%;padding:17px;border-radius:15px;background:#fff;color:var(--navy);font-size:17px;font-weight:750;border:0;box-shadow:0 2px 8px #0d28401c}
+.bigbutton span{font-size:22px;margin-right:8px}
+.sectiontitle{font-size:16px;font-weight:750;margin:20px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.cat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px 12px;text-align:left;color:var(--ink);min-height:83px}
+.cat b{display:block;font-size:14px;margin-top:5px}.cat small{color:var(--muted);font-size:11px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+textarea,input,select{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:13px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}textarea.short{min-height:65px}
+.hint{color:var(--muted);font-size:12px;line-height:1.45;margin:6px 0}
+button{border:0;border-radius:11px;padding:13px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:var(--navy);color:white;width:100%;margin-top:14px}.secondary{background:#e9eff6;color:var(--navy)}.danger{background:#fff0f0;color:#9c2828}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.item h3{margin:0 0 5px;font-size:15px}.item p{font-size:13px;white-space:pre-wrap;margin:5px 0}
+.pill{display:inline-block;border-radius:20px;background:#eaf0f7;color:#244c75;padding:4px 8px;font-size:11px;margin-right:5px}
+.muted{color:var(--muted);font-size:12px}.empty{text-align:center;padding:24px 10px;color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+footer button{flex:1;max-width:200px;background:#edf2f7;color:var(--navy)}
+footer button.active{background:var(--navy);color:white}
+.hidden{display:none!important}
+@media(min-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">✈</div><div><h1>Airman EPB Tracker</h1><p>Capture it now. Build your EPB later.</p></div></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><h2>Don't forget what you accomplish.</h2><p>A quick personal log for your work, growth, and service.</p></div>
+ <button class="bigbutton" onclick="startEntry()"><span>＋</span> Log an accomplishment</button>
+ <div class="sectiontitle">Choose a category</div>
+ <div class="grid">
+  <button class="cat" onclick="startEntry('Mission Execution')">🛠️<b>Mission</b><small>Maintenance, aircraft, readiness</small></button>
+  <button class="cat" onclick="startEntry('Leadership & Teamwork')">👥<b>Leadership</b><small>Leading, mentoring, training others</small></button>
+  <button class="cat" onclick="startEntry('Resource Management')">📊<b>Resources</b><small>Time, money, equipment, manpower</small></button>
+  <button class="cat" onclick="startEntry('Improving the Unit')">💡<b>Improvement</b><small>Ideas, fixes, better processes</small></button>
+  <button class="cat" onclick="startEntry('Professional Development')">🎓<b>Development & School</b><small>College, PME, certifications, courses</small></button>
+  <button class="cat" onclick="startEntry('Organizations & Volunteering')">🤝<b>Service & Organizations</b><small>Volunteer work, groups, community</small></button>
+ </div>
+ <div class="panel"><div class="row"><b>My saved entries</b><button class="secondary" onclick="show('log')">View all</button></div><div id="homeRecent" class="muted">No entries yet. Add your first accomplishment above.</div></div>
+ <div class="panel"><b>Keep a backup</b><p class="hint">Your log stays in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><div class="row"><button class="secondary" onclick="exportBackup()">Export backup</button><button class="secondary" onclick="$('restoreFile').click()">Restore backup</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div>
+ <p class="hint">Privacy: Do not enter classified information, CUI, export-controlled information, sensitive mission details, or personal information about others. Follow your unit's rules. This is an unofficial personal tracking tool.</p>
+</section>
+
+<section id="entry" class="screen">
+ <button class="secondary" onclick="show('home')">← Back</button>
+ <div class="panel">
+  <h2 style="margin:8px 0 2px">Quick entry</h2><p class="hint">Just write what happened. You can add details later.</p>
+  <label for="category">Category</label><select id="category">
+   <option>Mission Execution</option><option>Leadership & Teamwork</option><option>Resource Management</option><option>Improving the Unit</option><option>Professional Development</option><option>Organizations & Volunteering</option>
+  </select>
+  <label for="date">Date</label><input type="date" id="date">
+  <label for="what">What did you do?</label><textarea id="what" placeholder="Example: Led a 4-person team to troubleshoot and repair an aircraft discrepancy..." required></textarea>
+  <label for="impact">What was the result? <span class="muted">(optional)</span></label><textarea class="short" id="impact" placeholder="Example: Returned aircraft to mission-capable status; saved 3 maintenance hours."></textarea>
+  <label for="numbers">Numbers to remember <span class="muted">(optional)</span></label><input id="numbers" placeholder="e.g. 4 Airmen, 3 hours, 2 aircraft, $500">
+  <button class="primary" onclick="saveEntry()">SAVE TO MY LOG</button>
+ </div>
+</section>
+
+<section id="log" class="screen">
+ <div class="row"><h2 style="margin:4px 0 10px">My accomplishment log</h2><button class="secondary" onclick="startEntry()">＋ Add</button></div>
+ <input id="search" placeholder="Search my entries..." oninput="renderLog()">
+ <div id="entriesList" class="panel"></div>
+</section>
+
+<section id="detail" class="screen">
+ <button class="secondary" onclick="show('log')">← Back to log</button><div id="detailBody" class="panel"></div>
+</section>
+
+<section id="drafts" class="screen">
+ <div class="panel"><h2 style="margin-top:0">EPB writing helper</h2><p class="hint">Choose an entry to combine its notes into a starting draft. It will not invent numbers or facts. Review and edit before using.</p>
+ <select id="draftSelect" onchange="makeDraft()"></select><div id="draftText" class="panel muted">Save an entry first.</div><button class="primary" onclick="copyDraft()">COPY DRAFT</button></div>
+</section>
+</main>
+<footer><button id="navHome" class="active" onclick="show('home')">⌂ Home</button><button id="navLog" onclick="show('log')">☷ My Log</button><button id="navDrafts" onclick="show('drafts')">✎ EPB Drafts</button></footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='airman_epb_easy_entries_v1';
+let entries=[];try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
+function saveStore(){localStorage.setItem(KEY,JSON.stringify(entries));renderHome();renderLog();fillDrafts()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('footer button').forEach(b=>b.classList.remove('active'));let n={home:'navHome',log:'navLog',drafts:'navDrafts'}[id];if(n)$(n).classList.add('active');if(id==='log')renderLog();if(id==='drafts')fillDrafts()}
+function startEntry(cat){$('category').value=cat||'Mission Execution';$('date').value=new Date().toISOString().slice(0,10);$('what').value='';$('impact').value='';$('numbers').value='';show('entry')}
+function saveEntry(){let what=$('what').value.trim();if(!what){alert('Add a short description of what you did.');$('what').focus();return}entries.unshift({id:Date.now(),date:$('date').value||new Date().toISOString().slice(0,10),category:$('category').value,what,impact:$('impact').value.trim(),numbers:$('numbers').value.trim()});saveStore();show('log')}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHome(){let el=$('homeRecent');el.innerHTML=entries.length?entries.slice(0,3).map(e=>`<div class="item"><b>${esc(e.what.slice(0,95))}${e.what.length>95?'…':''}</b><div class="muted">${esc(e.date)} · ${esc(e.category)}</div></div>`).join(''):'No entries yet. Add your first accomplishment above.'}
+function renderLog(){let q=($('search').value||'').toLowerCase();let list=entries.filter(e=>(e.what+' '+e.category+' '+e.impact+' '+e.numbers).toLowerCase().includes(q));$('entriesList').innerHTML=list.length?list.map(e=>`<div class="item"><h3>${esc(e.what.slice(0,115))}${e.what.length>115?'…':''}</h3><span class="pill">${esc(e.category)}</span><span class="muted">${esc(e.date)}</span><p>${esc(e.impact)}</p><button class="secondary" onclick="openDetail(${e.id})">View / edit</button></div>`).join(''):'<div class="empty">No matching entries. Tap + Add to log one.</div>'}
+function openDetail(id){let e=entries.find(x=>x.id===id);if(!e)return;$('detailBody').innerHTML=`<h2>Edit entry</h2><label>Date</label><input id="edDate" type="date" value="${esc(e.date)}"><label>Category</label><select id="edCat">${['Mission Execution','Leadership & Teamwork','Resource Management','Improving the Unit','Professional Development','Organizations & Volunteering'].map(c=>`<option ${c===e.category?'selected':''}>${c}</option>`).join('')}</select><label>What did you do?</label><textarea id="edWhat">${esc(e.what)}</textarea><label>Result / impact</label><textarea id="edImpact" class="short">${esc(e.impact)}</textarea><label>Numbers to remember</label><input id="edNumbers" value="${esc(e.numbers)}"><button class="primary" onclick="updateEntry(${id})">SAVE CHANGES</button><button class="primary danger" onclick="deleteEntry(${id})">DELETE ENTRY</button>`;show('detail')}
+function updateEntry(id){let e=entries.find(x=>x.id===id);e.date=$('edDate').value;e.category=$('edCat').value;e.what=$('edWhat').value.trim();e.impact=$('edImpact').value.trim();e.numbers=$('edNumbers').value.trim();saveStore();show('log')}
+function deleteEntry(id){if(confirm('Delete this entry?')){entries=entries.filter(e=>e.id!==id);saveStore();show('log')}}
+function fillDrafts(){$('draftSelect').innerHTML=entries.map(e=>`<option value="${e.id}">${esc(e.date)} — ${esc(e.what.slice(0,65))}</option>`).join('');if(entries.length)makeDraft();else $('draftText').textContent='Save an entry first.'}
+function makeDraft(){let e=entries.find(x=>x.id==$('draftSelect').value);$('draftText').textContent=e?[e.what,e.numbers,e.impact].filter(Boolean).join(' '):'Save an entry first.'}
+function copyDraft(){let t=$('draftText').textContent;if(navigator.clipboard&&t){navigator.clipboard.writeText(t).then(()=>alert('Draft copied.')).catch(()=>alert('Copy is not available in this browser.'))}}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportBackup(){let b=new Blob([JSON.stringify({app:'Airman EPB Tracker',version:1,entries},null,2)],{type:'application/json'});download(b,'airman-epb-backup.json')}
+function restoreBackup(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw 0;if(confirm(`Add ${d.entries.length} entries from backup?`)){entries=[...d.entries,...entries];saveStore();alert('Backup restored.')}}catch(e){alert('That file is not a valid EPB Tracker backup.')}ev.target.value=''};r.readAsText(f)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderHome();fillDrafts();
+</script></body></html>
