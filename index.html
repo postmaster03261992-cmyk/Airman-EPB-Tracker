@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173b63"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#15191f"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EPB Tracker">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Airman EPB Tracker</title>
 <style>
-:root{--navy:#173b63;--blue:#285b8f;--bg:#f3f6fa;--ink:#172536;--muted:#65758a;--line:#dce4ed;--white:#fff}
+:root{--navy:#15191f;--blue:#c6a000;--bg:#f3f6fa;--ink:#172536;--muted:#65758a;--line:#dce4ed;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:64px;height:64px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
 h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#dce8f5;font-size:13px}
 main{max-width:620px;margin:auto;padding:15px 14px 92px}
 .screen{display:none}.screen.active{display:block}
@@ -37,9 +37,9 @@ footer button{flex:1;max-width:200px;background:#edf2f7;color:var(--navy)}
 footer button.active{background:var(--navy);color:white}
 .hidden{display:none!important}
 @media(min-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
-</style></head>
+.primary,footer button.active{background:#f5cf00;color:#15191f}.hero{border-left:5px solid #f5cf00}.logo{object-fit:contain} .example{background:#fff8d6;padding:10px;border-radius:9px;color:#403600;font-size:13px;line-height:1.5}</style></head>
 <body>
-<header><div class="brand"><div class="logo">✈</div><div><h1>Airman EPB Tracker</h1><p>Capture it now. Build your EPB later.</p></div></div></header>
+<header><div class="brand"><img class="logo" src="icon-192.png" alt="Crew Chief logo"><div><h1>Crew Chief EPB Tracker</h1><p>Capture it now. Build your EPB later.</p></div></div></header>
 <main>
 <section id="home" class="screen active">
  <div class="hero"><h2>Don't forget what you accomplish.</h2><p>A quick personal log for your work, growth, and service.</p></div>
@@ -62,10 +62,10 @@ footer button.active{background:var(--navy);color:white}
  <button class="secondary" onclick="show('home')">← Back</button>
  <div class="panel">
   <h2 style="margin:8px 0 2px">Quick entry</h2><p class="hint">Just write what happened. You can add details later.</p>
-  <label for="category">Category</label><select id="category">
+  <label for="category">Category</label><select id="category" onchange="updateExamples()">
    <option>Mission Execution</option><option>Leadership & Teamwork</option><option>Resource Management</option><option>Improving the Unit</option><option>Professional Development</option><option>Organizations & Volunteering</option>
   </select>
-  <label for="date">Date</label><input type="date" id="date">
+  <div id="example" class="example"></div><label for="date">Date</label><input type="date" id="date">
   <label for="what">What did you do?</label><textarea id="what" placeholder="Example: Led a 4-person team to troubleshoot and repair an aircraft discrepancy..." required></textarea>
   <label for="impact">What was the result? <span class="muted">(optional)</span></label><textarea class="short" id="impact" placeholder="Example: Returned aircraft to mission-capable status; saved 3 maintenance hours."></textarea>
   <label for="numbers">Numbers to remember <span class="muted">(optional)</span></label><input id="numbers" placeholder="e.g. 4 Airmen, 3 hours, 2 aircraft, $500">
@@ -95,7 +95,9 @@ const KEY='airman_epb_easy_entries_v1';
 let entries=[];try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
 function saveStore(){localStorage.setItem(KEY,JSON.stringify(entries));renderHome();renderLog();fillDrafts()}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('footer button').forEach(b=>b.classList.remove('active'));let n={home:'navHome',log:'navLog',drafts:'navDrafts'}[id];if(n)$(n).classList.add('active');if(id==='log')renderLog();if(id==='drafts')fillDrafts()}
-function startEntry(cat){$('category').value=cat||'Mission Execution';$('date').value=new Date().toISOString().slice(0,10);$('what').value='';$('impact').value='';$('numbers').value='';show('entry')}
+const examples={"Mission Execution": ["Completed 3 routine inspections and corrected 2 discrepancies.", "Completed assigned maintenance on schedule.", "3 inspections, 2 discrepancies"], "Leadership & Teamwork": ["Trained 2 Airmen on a routine inspection procedure.", "Helped trainees complete required tasks.", "2 Airmen, 4 training hours"], "Resource Management": ["Reorganized shared tools to reduce preparation time.", "Reduced preparation time by 15 minutes.", "15 minutes, 1 tool kit"], "Improving the Unit": ["Created a checklist to improve shift handover.", "Reduced repeated administrative work.", "1 checklist, 3 users"], "Professional Development": ["Completed two college courses or earned a professional certification.", "Earned 6 college credits toward my degree.", "6 credits, 2 courses, 1 certification"], "Organizations & Volunteering": ["Served on a council committee or volunteered at a community event.", "Helped organize an event supporting 30 families.", "4 volunteer hours, 30 families, 1 event"]};
+function updateExamples(){const x=examples[$("category").value]; if(!x)return; $("example").textContent="Illustrative example only: "+x[0]+" Result: "+x[1]; ["what","impact","numbers"].forEach((id,i)=>$(id).placeholder="Example: "+x[i]);}
+function startEntry(cat){$('category').value=cat||'Mission Execution';$('date').value=new Date().toISOString().slice(0,10);$('what').value='';$('impact').value='';$('numbers').value='';updateExamples();show('entry')}
 function saveEntry(){let what=$('what').value.trim();if(!what){alert('Add a short description of what you did.');$('what').focus();return}entries.unshift({id:Date.now(),date:$('date').value||new Date().toISOString().slice(0,10),category:$('category').value,what,impact:$('impact').value.trim(),numbers:$('numbers').value.trim()});saveStore();show('log')}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderHome(){let el=$('homeRecent');el.innerHTML=entries.length?entries.slice(0,3).map(e=>`<div class="item"><b>${esc(e.what.slice(0,95))}${e.what.length>95?'…':''}</b><div class="muted">${esc(e.date)} · ${esc(e.category)}</div></div>`).join(''):'No entries yet. Add your first accomplishment above.'}
